@@ -66,13 +66,6 @@ npm build   # Builds for production
 - Build command: `npm run build`
 - Output directory: `build/`
 
-## App Isolation (April 2026)
-The Admin and User UIs are now fully style-isolated:
-- **Admin**: All 591 custom CSS classes use the `aax-` prefix; every selector in `src/admin/admin.css` is scoped under `.aax-admin-app`. Bare element selectors (`body`, `input[type="checkbox"]`, `::-webkit-scrollbar`, `::selection`, etc.) are also scoped.
-- **User**: All 517 custom CSS classes use the `uux-` prefix; every selector across `src/user/**/*.css` is scoped under `.uux-app`. The wrapper is added in `src/App.js` around all user routes.
-- **Zero overlap** between admin and user custom classes. The only shared tokens are 6 Tailwind utility classes (`grid`, `hidden`, `gap-6`, `grid-cols-2/3/4`) which are legitimately framework-generated, not authored by either app.
-- Verified: re-running the CSS audit script reports 0 unscoped admin selectors and 0 unscoped user selectors.
-
 ## Admin Panel Architecture
 The admin app was split (April 2026) from a single ~5,800-line `App.jsx` into one file per panel under `src/admin/panels/`, plus a `shared.jsx` for constants/helpers/contexts/modals. `App.jsx` is now ~570 lines and only handles routing + top-level state.
 

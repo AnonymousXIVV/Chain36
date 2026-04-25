@@ -1,7 +1,10 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useNavigate } from 'react-router-dom';
+import { DataProvider } from './user/contexts/DataContext';
 
-const AdminApp = lazy(() => import('./admin-app/App'));
+const LandingPage = lazy(() => import('./user/LandingPage'));
+const Dashboard = lazy(() => import('./user/Dashboard'));
+const LoginPage = lazy(() => import('./user/LoginPage'));
 
 class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -42,14 +45,43 @@ function App() {
   return (
     <BrowserRouter>
       <ErrorBoundary>
-        <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0B0E11' }} />}>
-          <Routes>
-            <Route path="/admin/*" element={<AdminApp />} />
-            <Route path="/*" element={<Navigate to="/admin" replace />} />
-          </Routes>
-        </Suspense>
+        <DataProvider>
+          <MainApp />
+        </DataProvider>
       </ErrorBoundary>
     </BrowserRouter>
+  );
+}
+
+function MainApp() {
+  const navigate = useNavigate();
+
+  const handleShowDashboard = () => {
+    navigate('/login');
+  };
+
+  return (
+    <div className="App">
+      <Suspense fallback={<div style={{ minHeight: '100vh', background: '#0B0E11' }} />}>
+        <Routes>
+          <Route path="/" element={<LandingPage handleShowDashboard={handleShowDashboard} />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/dashboard/*" element={<Dashboard />} />
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </div>
+  );
+}
+
+function NotFound() {
+  return (
+    <div className="App">
+      <div style={{ padding: '3rem', textAlign: 'center' }}>
+        <h1>Page not found</h1>
+        <p>The route you visited is not part of the user frontend app.</p>
+      </div>
+    </div>
   );
 }
 
